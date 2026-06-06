@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Orders</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f4f4f9;}
+        .card { background: white; padding: 15px; margin-bottom: 10px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .insert { border-left: 5px solid #2ecc71; }
+        .update { border-left: 5px solid #f39c12; }
+        .delete { border-left: 5px solid #e74c3c; opacity: 0.7; }
+        #log { max-height: 500px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+
+    <h1>Real-Time Order Updates</h1>
+    <p>Waiting for database changes...</p>
+    <div id="log"></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const logDiv = document.getElementById('log');
+
+        socket.on('db_update', (data) => {
+            console.log('Update received:', data);
+            
+            const div = document.createElement('div');
+            // Style based on the operation type (INSERT, UPDATE, DELETE)
+            div.className = `card ${data.operation.toLowerCase()}`;
+            
+            const record = data.record;
+            div.innerHTML = `
+                <strong>Operation:</strong> ${data.operation} <br>
+                <strong>Order ID:</strong> ${record.id} <br>
+                <strong>Customer:</strong> ${record.customer_name} <br>
+                <strong>Product:</strong> ${record.product_name} <br>
+                <strong>Status:</strong> ${record.status} <br>
+                <small>Updated at: ${new Date(record.updated_at).toLocaleString()}</small>
+            `;
+            
+            // Add new updates to the top of the list
+            logDiv.prepend(div);
+        });
+    </script>
+</body>
+</html>
